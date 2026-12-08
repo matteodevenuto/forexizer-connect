@@ -1,6 +1,6 @@
 // Connect a MetaTrader account and print its closed trades.
 // Node 18+, no dependencies.
-//   CONNECT_KEY=fxc_... node sync.mjs mt5 12345678 Broker-Live investor-password
+//   CONNECT_KEY=fxc_... node sync.mjs mt5 12345678 Broker-Demo investor-password
 const api = "https://connect.forexizer.com/v1";
 const headers = { Authorization: `Bearer ${process.env.CONNECT_KEY}`, "Content-Type": "application/json" };
 const [platform, login, server, password] = process.argv.slice(2);
@@ -12,9 +12,10 @@ async function call(path, init = {}) {
   return body;
 }
 
-// 1. Connect. If it's already connected, the 409 tells us its id.
+// 1. Connect. If it's already connected with the same password, the 409 tells us its id.
 const created = await call("/accounts", { method: "POST", body: JSON.stringify({ platform, login, server, password }) });
-const id = created.id ?? created.error.account_id;
+const id = created.id ?? created.error?.account_id;
+if (!id) throw new Error(created.error?.message ?? "Already connected with a different password.");
 
 // 2. Wait for the first sync. In production, listen for the account.connected webhook instead.
 let account;

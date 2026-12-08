@@ -1,6 +1,6 @@
 """Connect a MetaTrader account and print its closed trades.
 Python 3.10+, standard library only.
-  CONNECT_KEY=fxc_... python3 sync.py mt5 12345678 Broker-Live investor-password
+  CONNECT_KEY=fxc_... python3 sync.py mt5 12345678 Broker-Demo investor-password
 """
 import json, os, sys, time, urllib.error, urllib.request
 
@@ -23,9 +23,11 @@ def call(path, method="GET", body=None):
 
 platform, login, server, password = sys.argv[1:5]
 
-# 1. Connect. If it's already connected, the 409 tells us its id.
+# 1. Connect. If it's already connected with the same password, the 409 tells us its id.
 created = call("/accounts", "POST", {"platform": platform, "login": login, "server": server, "password": password})
-account_id = created.get("id") or created["error"]["account_id"]
+account_id = created.get("id") or created.get("error", {}).get("account_id")
+if not account_id:
+    raise SystemExit(created["error"]["message"])
 
 # 2. Wait for the first sync. In production, listen for the account.connected webhook instead.
 while True:

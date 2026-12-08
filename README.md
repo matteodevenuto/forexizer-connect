@@ -13,7 +13,7 @@ These scripts have no dependencies: Node 18+ or Python 3.10+.
 
 ## Try it
 
-1. Get a free API key at [connect.forexizer.com](https://connect.forexizer.com/login). The Dev plan covers 2 accounts.
+1. Get a free API key at [connect.forexizer.com](https://connect.forexizer.com/login#sign-up). The free Sandbox covers up to 5 demo accounts.
 2. Open a demo account with any MetaTrader broker and note its login, server and investor password.
 3. Run:
 
