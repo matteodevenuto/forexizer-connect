@@ -1,20 +1,32 @@
 <h1 align="center"><img src="./banner.png" width="100%" alt="Forexizer Connect"></h1>
 
 <p align="center">
-  <strong>Read MetaTrader 4 and 5 accounts from Python or Node.js.</strong><br>
-  Get closed trades, open positions, balance and equity without running a MetaTrader terminal.
+  <strong>Automatically sync MetaTrader 4 and 5 accounts with your app.</strong><br>
+  Read trades, positions, balances and equity in Python or Node.js. No local terminal required.
 </p>
 
 <p align="center">
-  <a href="https://connect.forexizer.com/login#sign-up"><strong>Get a free Sandbox key</strong></a> ·
-  <a href="https://connect.forexizer.com/docs">Documentation</a> ·
-  <a href="https://connect.forexizer.com/api-reference">API reference</a> ·
-  <a href="#example-apps">Example apps</a>
+  <a href="https://connect.forexizer.com/login#sign-up"><img src="./.github/readme/sandbox.svg" alt="Get a free API key" width="187" height="48"></a>
+  <a href="https://connect.forexizer.com/docs"><img src="./.github/readme/docs.svg" alt="Read the docs" width="162" height="48"></a>
+  <a href="https://www.postman.com/matteodevenuto-289e40a6-9984623/forexizer-connect/collection/af0r74y/forexizer-connect-read-only-examples"><img src="./.github/readme/postman.svg" alt="Open in Postman" width="181" height="48"></a>
 </p>
 
-[Forexizer Connect](https://connect.forexizer.com) uses the **read-only investor password** to sync accounts. It can’t place orders. Connect pairs MT5 deals into closed trades, reports times in UTC and sends signed webhooks when new trades sync.
+<p align="center">
+  <a href="#choose-a-client">SDKs</a> &nbsp;·&nbsp;
+  <a href="#read-your-first-trades">Quickstart</a> &nbsp;·&nbsp;
+  <a href="#example-apps">Example apps</a> &nbsp;·&nbsp;
+  <a href="#test-a-webhook">Webhooks</a> &nbsp;·&nbsp;
+  <a href="#coding-agents">AI agents</a> &nbsp;·&nbsp;
+  <a href="https://connect.forexizer.com/api-reference">API reference</a>
+</p>
+
+## Watch the 25-second demo
+
+A trader closes a EURUSD position. At the next scheduled sync, Connect sends a signed webhook and the dashboard adds the trade.
 
 https://github.com/user-attachments/assets/1880b253-3e1f-47b7-869b-23e967ed63cf
+
+Connect uses the **read-only investor password** and can’t place orders. It pairs MT5 deals into closed trades and returns timestamps in UTC.
 
 ## Choose a client
 
@@ -23,13 +35,19 @@ https://github.com/user-attachments/assets/1880b253-3e1f-47b7-869b-23e967ed63cf
 | Python 3.10+ | `pip install forexizer-connect` | [Python SDK](sdk/python) · [PyPI](https://pypi.org/project/forexizer-connect/) |
 | Node.js 18+ | `npm install @forexizer/connect` | [Node.js SDK with TypeScript types](sdk/node) · [npm](https://www.npmjs.com/package/@forexizer/connect) |
 
-Both clients handle pagination and verify webhook signatures. To see the HTTP requests directly, try the standalone scripts below. They need no packages.
+Both SDKs handle pagination and include webhook signature verification. To see the raw HTTP requests, use the [standalone scripts](#read-your-first-trades). They need no extra packages.
 
 ### Try it in Postman
 
-Import the [read-only collection](connect.postman_collection.json). Set `CONNECT_KEY` in a private environment and run the first request. Copy a connected account’s ID into `account_id` to explore trades, positions and balances. If the list is empty, connect a demo account below first.
+Explore [seven read-only requests](https://www.postman.com/matteodevenuto-289e40a6-9984623/forexizer-connect/overview) or import the [collection JSON](connect.postman_collection.json).
+
+1. Set `CONNECT_KEY` in a private environment.
+2. Run **List accounts**. If the list is empty, [connect a demo account](#read-your-first-trades).
+3. Copy an account ID into `account_id` and run **Closed trades, newest first**.
 
 ## Read your first trades
+
+### 1. Set up your Sandbox
 
 [Create a free Sandbox key](https://connect.forexizer.com/login#sign-up) for up to five demo accounts. From your broker, get the demo account’s login number, exact server name and **investor password**. Never use the trading password.
 
@@ -43,7 +61,12 @@ export CONNECT_KEY
 read -rsp "Investor password: " INVESTOR_PASSWORD && echo
 ```
 
-Replace `12345678` and `Broker-Demo` with your account details. Use `mt4` for MetaTrader 4. Run **one** of these scripts on a trusted machine, since the password is visible in process arguments while the script runs.
+### 2. Run one script
+
+Replace `12345678` and `Broker-Demo` with your account details. Use `mt4` for MetaTrader 4.
+
+> [!IMPORTANT]
+> Run these examples on a trusted machine. The investor password is visible in process arguments while the script runs.
 
 **[Python](python/sync.py)**
 
@@ -56,6 +79,8 @@ python3 python/sync.py mt5 12345678 "Broker-Demo" "$INVESTOR_PASSWORD"
 ```bash
 node node/sync.mjs mt5 12345678 "Broker-Demo" "$INVESTOR_PASSWORD"
 ```
+
+### 3. Check the output
 
 The script waits for the first sync, prints the balance and equity, then reads every page of closed trades.
 
@@ -99,7 +124,13 @@ Install the [integration skill](skills/forexizer-connect/SKILL.md) for Claude Co
 npx skills add matteodevenuto/forexizer-connect
 ```
 
-Try asking your agent to “Import closed MT5 trades into SQLite and make repeat imports safe.” To give it read access to connected accounts, configure the [MCP server](https://connect.forexizer.com/docs#agents).
+Try this prompt in your project.
+
+> Import closed MT5 trades into SQLite. Make repeat imports safe and keep my API key on the server.
+
+To let your agent read connected accounts, configure the [MCP server](https://connect.forexizer.com/docs#agents).
+
+## Development
 
 <details>
 <summary><strong>Run the tests</strong></summary>

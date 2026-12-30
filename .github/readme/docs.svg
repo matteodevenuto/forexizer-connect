@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="162" height="48" viewBox="0 0 162 48">
+  <title>Read the docs</title>
+  <rect x="2.5" y="2.5" width="157" height="43" rx="10" fill="#102632" stroke="#39515c"/>
+  <path transform="translate(18 15) scale(.75)" d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" fill="none" stroke="#51e4ca" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="93.5" y="29" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#f1fafb">Read the docs</text>
+</svg>

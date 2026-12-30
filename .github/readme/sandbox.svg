@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="187" height="48" viewBox="0 0 187 48">
+  <title>Get a free API key</title>
+  <rect x="2.5" y="2.5" width="182" height="43" rx="10" fill="#36debf" stroke="#23b9a5"/>
+  <path transform="translate(18 15) scale(.75)" d="M14 3a6 6 0 0 0-5.5 8.4L2 18v4h5v-3h3v-3l2-1.5A6 6 0 1 0 14 3ZM16 8h.01" fill="none" stroke="#052629" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="106.0" y="29" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#052629">Get a free API key</text>
+</svg>

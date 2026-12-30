@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="181" height="48" viewBox="0 0 181 48">
+  <title>Open in Postman</title>
+  <rect x="2.5" y="2.5" width="176" height="43" rx="10" fill="#102632" stroke="#39515c"/>
+  <path transform="translate(18 15) scale(.75)" d="M14 3h7v7M21 3 10 14M10 5H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6" fill="none" stroke="#51e4ca" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="103.0" y="29" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#f1fafb">Open in Postman</text>
+</svg>
