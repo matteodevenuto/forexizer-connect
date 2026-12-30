@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "forexizer-connect"
+version = "0.1.0"
+description = "Read MetaTrader 4 and 5 accounts from Python on any OS: trades, positions, balance and webhooks. Read-only."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Forexizer Connect", email = "connect@forexizer.com" }]
+keywords = ["metatrader", "mt4", "mt5", "forex", "trading", "api", "investor-password"]
+classifiers = ["Programming Language :: Python :: 3", "Operating System :: OS Independent", "Typing :: Typed"]
+
+[project.urls]
+Homepage = "https://connect.forexizer.com"
+Documentation = "https://connect.forexizer.com/docs"
+Source = "https://github.com/matteodevenuto/forexizer-connect-examples"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/forexizer_connect"]

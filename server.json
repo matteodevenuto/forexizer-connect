@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.forexizer/connect",
+  "title": "Forexizer Connect",
+  "description": "Read MetaTrader 4 and 5 accounts: trades, positions, balance and daily equity. Read-only.",
+  "version": "1.0.0",
+  "websiteUrl": "https://connect.forexizer.com",
+  "repository": { "url": "https://github.com/matteodevenuto/forexizer-connect-examples", "source": "github" },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://connect.forexizer.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Your Connect API key. The free Sandbox covers 5 demo accounts.",
+          "value": "Bearer {api_key}",
+          "isRequired": true,
+          "isSecret": true,
+          "variables": { "api_key": { "description": "API key from https://connect.forexizer.com/dashboard", "isRequired": true, "isSecret": true } }
+        }
+      ]
+    }
+  ]
+}

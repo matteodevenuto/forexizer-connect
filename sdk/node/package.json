@@ -1,0 +1,18 @@
+{
+  "name": "@forexizer/connect",
+  "version": "0.1.0",
+  "description": "Read MetaTrader 4 and 5 accounts from Node.js on any OS: trades, positions, balance and webhooks. Read-only.",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" } },
+  "files": ["index.js", "index.d.ts"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test" },
+  "keywords": ["metatrader", "mt4", "mt5", "forex", "trading", "api", "investor-password"],
+  "homepage": "https://connect.forexizer.com",
+  "bugs": { "email": "connect@forexizer.com" },
+  "repository": { "type": "git", "url": "git+https://github.com/matteodevenuto/forexizer-connect-examples.git", "directory": "sdk/node" },
+  "license": "MIT",
+  "publishConfig": { "access": "public" }
+}
