@@ -30,8 +30,8 @@ Both clients handle pagination and verify webhook signatures. To see the HTTP re
 Clone the repository and enter your credentials at the Bash prompts. This keeps secrets out of shell history.
 
 ```bash
-git clone https://github.com/matteodevenuto/forexizer-connect-examples.git
-cd forexizer-connect-examples
+git clone https://github.com/matteodevenuto/forexizer-connect.git
+cd forexizer-connect
 read -rsp "Sandbox API key: " CONNECT_KEY && echo
 export CONNECT_KEY
 read -rsp "Investor password: " INVESTOR_PASSWORD && echo
@@ -90,7 +90,7 @@ Both receivers check `Connect-Signature` against the hex HMAC-SHA256 of the raw 
 Install the [integration skill](skills/forexizer-connect/SKILL.md) for Claude Code, Codex or Cursor.
 
 ```sh
-npx skills add matteodevenuto/forexizer-connect-examples
+npx skills add matteodevenuto/forexizer-connect
 ```
 
 Try asking your agent to “Import closed MT5 trades into SQLite and make repeat imports safe.” To give it read access to connected accounts, configure the [MCP server](https://connect.forexizer.com/docs#agents).

@@ -12,7 +12,7 @@
   "keywords": ["metatrader", "mt4", "mt5", "forex", "trading", "api", "investor-password"],
   "homepage": "https://connect.forexizer.com",
   "bugs": { "email": "connect@forexizer.com" },
-  "repository": { "type": "git", "url": "git+https://github.com/matteodevenuto/forexizer-connect-examples.git", "directory": "sdk/node" },
+  "repository": { "type": "git", "url": "git+https://github.com/matteodevenuto/forexizer-connect.git", "directory": "sdk/node" },
   "license": "MIT",
   "publishConfig": { "access": "public" }
 }

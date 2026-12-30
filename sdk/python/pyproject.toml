@@ -17,7 +17,7 @@ classifiers = ["Programming Language :: Python :: 3", "Operating System :: OS In
 [project.urls]
 Homepage = "https://connect.forexizer.com"
 Documentation = "https://connect.forexizer.com/docs"
-Source = "https://github.com/matteodevenuto/forexizer-connect-examples"
+Source = "https://github.com/matteodevenuto/forexizer-connect"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/forexizer_connect"]

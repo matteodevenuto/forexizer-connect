@@ -5,7 +5,7 @@
   "description": "Read MetaTrader 4 and 5 accounts: trades, positions, balance and daily equity. Read-only.",
   "version": "1.0.0",
   "websiteUrl": "https://connect.forexizer.com",
-  "repository": { "url": "https://github.com/matteodevenuto/forexizer-connect-examples", "source": "github" },
+  "repository": { "url": "https://github.com/matteodevenuto/forexizer-connect", "source": "github" },
   "remotes": [
     {
       "type": "streamable-http",
