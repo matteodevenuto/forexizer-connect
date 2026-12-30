@@ -7,6 +7,7 @@
 
 <p align="center">
   <a href="https://connect.forexizer.com/login#sign-up"><strong>Get a free Sandbox key</strong></a> ·
+  <a href="https://connect.forexizer.com/#demo">▶ Watch the demo (25s)</a> ·
   <a href="https://connect.forexizer.com/docs">Documentation</a> ·
   <a href="https://connect.forexizer.com/api-reference">API reference</a> ·
   <a href="#example-apps">Example apps</a>
