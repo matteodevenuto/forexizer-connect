@@ -7,13 +7,14 @@
 
 <p align="center">
   <a href="https://connect.forexizer.com/login#sign-up"><strong>Get a free Sandbox key</strong></a> ·
-  <a href="https://connect.forexizer.com/#demo">▶ Watch the demo (25s)</a> ·
   <a href="https://connect.forexizer.com/docs">Documentation</a> ·
   <a href="https://connect.forexizer.com/api-reference">API reference</a> ·
   <a href="#example-apps">Example apps</a>
 </p>
 
 [Forexizer Connect](https://connect.forexizer.com) uses the **read-only investor password** to sync accounts. It can’t place orders. Connect pairs MT5 deals into closed trades, reports times in UTC and sends signed webhooks when new trades sync.
+
+https://github.com/user-attachments/assets/1880b253-3e1f-47b7-869b-23e967ed63cf
 
 ## Choose a client
 
