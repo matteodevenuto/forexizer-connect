@@ -23,6 +23,10 @@
 
 Both clients handle pagination and verify webhook signatures. To see the HTTP requests directly, try the standalone scripts below. They need no packages.
 
+### Try it in Postman
+
+Import the [read-only collection](connect.postman_collection.json). Set `CONNECT_KEY` in a private environment and run the first request. Copy a connected account’s ID into `account_id` to explore trades, positions and balances. If the list is empty, connect a demo account below first.
+
 ## Read your first trades
 
 [Create a free Sandbox key](https://connect.forexizer.com/login#sign-up) for up to five demo accounts. From your broker, get the demo account’s login number, exact server name and **investor password**. Never use the trading password.
@@ -108,6 +112,6 @@ node --test sdk/node/test.mjs apps/trade-alerts/test.mjs apps/google-sheets/test
 
 ---
 
-[MIT license](LICENSE) · [Developer guides](https://connect.forexizer.com/guides) · [connect@forexizer.com](mailto:connect@forexizer.com)
+[MIT license](LICENSE) · [Developer guides](https://connect.forexizer.com/guides) · [System status](https://status.forexizer.com) · [connect@forexizer.com](mailto:connect@forexizer.com)
 
 MetaTrader, MT4 and MT5 are trademarks of MetaQuotes Ltd. Forexizer Connect is not affiliated with MetaQuotes.

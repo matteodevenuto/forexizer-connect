@@ -1,0 +1,74 @@
+{
+  "info": {
+    "name": "Forexizer Connect | Read-only examples",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Set CONNECT_KEY in a private environment. List accounts first, then set account_id to a returned ID."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{CONNECT_KEY}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "account_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "List accounts",
+      "request": {
+        "method": "GET",
+        "url": "https://connect.forexizer.com/v1/accounts"
+      }
+    },
+    {
+      "name": "Get an account",
+      "request": {
+        "method": "GET",
+        "url": "https://connect.forexizer.com/v1/accounts/{{account_id}}"
+      }
+    },
+    {
+      "name": "Closed trades, newest first",
+      "request": {
+        "method": "GET",
+        "url": "https://connect.forexizer.com/v1/accounts/{{account_id}}/trades"
+      }
+    },
+    {
+      "name": "Deposits and withdrawals, newest first",
+      "request": {
+        "method": "GET",
+        "url": "https://connect.forexizer.com/v1/accounts/{{account_id}}/operations"
+      }
+    },
+    {
+      "name": "Open positions, as of the last sync",
+      "request": {
+        "method": "GET",
+        "url": "https://connect.forexizer.com/v1/accounts/{{account_id}}/positions"
+      }
+    },
+    {
+      "name": "Broker symbol specifications, as of the last sync",
+      "request": {
+        "method": "GET",
+        "url": "https://connect.forexizer.com/v1/accounts/{{account_id}}/symbols"
+      }
+    },
+    {
+      "name": "Daily balance and equity, newest first",
+      "request": {
+        "method": "GET",
+        "url": "https://connect.forexizer.com/v1/accounts/{{account_id}}/days"
+      }
+    }
+  ]
+}
