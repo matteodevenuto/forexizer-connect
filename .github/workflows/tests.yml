@@ -1,5 +1,9 @@
 name: Tests
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '0 6 * * *'  # catches a new API field the types lack, even with no SDK change
 permissions:
   contents: read
 
@@ -26,3 +30,5 @@ jobs:
       - run: python3 -m unittest discover -s sdk/python/tests
       - run: python3 apps/trade-import/test_import.py
       - run: node --test sdk/node/test.mjs apps/trade-alerts/test.mjs apps/google-sheets/test.mjs
+      - run: node sdk/check-types.mjs
+        if: matrix.node == 24

@@ -1,0 +1,56 @@
+name: Publish
+# Bump a version in sdk/node/package.json or sdk/python/pyproject.toml and merge to main: this publishes it.
+# No tokens: npm and PyPI trust this workflow (trusted publishing, set once on each registry).
+on:
+  push:
+    branches: [main]
+    paths: [sdk/node/package.json, sdk/python/pyproject.toml]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: sdk/node
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - id: v
+        run: |
+          v=$(node -p 'require("./package.json").version')
+          if npm view "@forexizer/connect@$v" version >/dev/null 2>&1; then echo "new=" >> "$GITHUB_OUTPUT"; else echo "new=1" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.v.outputs.new
+        run: node --test test.mjs && node ../check-types.mjs && npm publish
+
+  pypi:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - id: v
+        run: |
+          v=$(python3 -c 'import tomllib; print(tomllib.load(open("sdk/python/pyproject.toml","rb"))["project"]["version"])')
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/forexizer-connect/$v/json")
+          if [ "$code" = 200 ]; then echo "new=" >> "$GITHUB_OUTPUT"; else echo "new=1" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.v.outputs.new
+        run: python3 -m unittest discover -s sdk/python/tests && python3 -m pip install -q build && python3 -m build sdk/python --outdir dist
+      - if: steps.v.outputs.new
+        uses: pypa/gh-action-pypi-publish@release/v1

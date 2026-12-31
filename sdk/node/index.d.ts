@@ -13,6 +13,8 @@ export interface Trade {
   commission: number; swap: number;
   /** Gross. Net is profit + commission + swap. */
   profit: number;
+  /** The position's last levels: on MT4 at the close, on MT5 as of the last sync that saw it open. Null when none was set or unknown. */
+  stop_loss: number | null; take_profit: number | null;
 }
 export interface Operation { id: string; ticket: string; type: "deposit" | "withdrawal"; amount: number; time: string; comment: string | null }
 export interface Position {
