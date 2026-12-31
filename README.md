@@ -24,7 +24,7 @@
 
 A trader closes a EURUSD position. At the next scheduled sync, Connect sends a signed webhook and the dashboard adds the trade.
 
-https://github.com/user-attachments/assets/75d8fcc6-28b1-45de-a6af-82596f6e3ee7
+https://github.com/user-attachments/assets/32e021a0-95d8-4fa5-ab75-6737dd8d49ad
 
 Connect uses the **read-only investor password** and can’t place orders. It pairs MT5 deals into closed trades and returns timestamps in UTC.
 
