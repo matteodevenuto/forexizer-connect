@@ -11,7 +11,7 @@ import urllib.request
 from typing import Any, Iterator
 from urllib.parse import quote, urlencode
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = ["Connect", "ConnectError", "verify_webhook"]
 
 
