@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / "src"))
-from forexizer_connect import Connect, ConnectError, verify_webhook  # noqa: E402
+from forexizer_connect import Connect, ConnectError, verify_connect_callback, verify_webhook  # noqa: E402
 
 seen = []
 
@@ -21,12 +21,16 @@ class Api(BaseHTTPRequestHandler):
     def do_GET(self):
         url = urlsplit(self.path); query = parse_qs(url.query)
         seen.append((self.headers["Authorization"], self.headers["User-Agent"], self.path))
+        if url.path == "/v1/connect-sessions/cs_1":
+            return self.answer(200, {"id": "cs_1", "status": "completed", "account_id": "acc_1"})
         if url.path.endswith("/trades"):
             return self.answer(200, {"data": [{"id": "b"}], "next_cursor": None} if query.get("cursor") == ["n+/="] else {"data": [{"id": "a"}], "next_cursor": "n+/="})
         self.answer(502)
 
     def do_POST(self):
         self.rfile.read(int(self.headers["Content-Length"] or 0))
+        if self.path == "/v1/connect-sessions":
+            return self.answer(201, {"id": "cs_1", "url": "https://connect.forexizer.com/connect#cst_abc", "status": "open"})
         if self.path.endswith("/sync"): return self.answer(429, {"error": {"code": "rate_limited", "message": "Wait."}}, Retry_After="42")
         self.answer(409, {"error": {"code": "already_connected", "message": "Already.", "account_id": "acc_1"}})
 
@@ -65,6 +69,22 @@ class ClientTest(unittest.TestCase):
         self.assertTrue(verify_webhook(b"{}", good, "s"))
         for bad in (None, "", "é", good[:-1] + "x"): self.assertFalse(verify_webhook(b"{}", bad, "s"))
         with self.assertRaises(ValueError): verify_webhook(b"{}", good, "")
+
+    def test_connect_sessions_and_callback(self):
+        created = self.connect.create_connect_session(reference="u1", platform="mt5", login=12345)
+        self.assertEqual(created["id"], "cs_1")
+        self.assertEqual(self.connect.connect_session("cs_1")["account_id"], "acc_1")
+        self.assertIsNone(self.connect.revoke_connect_session("cs_1"))
+
+        now = 1_767_276_000
+        ts = str(now)
+        sig = hmac.new(b"whsec_test", f"cs_1:completed:acc_1:u1:{ts}".encode(), hashlib.sha256).hexdigest()
+        cb = f"https://app.example.com/cb?session_id=cs_1&status=completed&account_id=acc_1&reference=u1&ts={ts}&signature={sig}"
+        self.assertTrue(verify_connect_callback(cb, "whsec_test", now=now))
+        self.assertFalse(verify_connect_callback(cb.replace("acc_1", "acc_2"), "whsec_test", now=now))
+        self.assertFalse(verify_connect_callback(cb, "whsec_test", now=now + 600))
+        cancel_sig = hmac.new(b"whsec_test", f"cs_1:cancelled::u1:{ts}".encode(), hashlib.sha256).hexdigest()
+        self.assertTrue(verify_connect_callback({"session_id": "cs_1", "status": "cancelled", "reference": "u1", "ts": ts, "signature": cancel_sig}, "whsec_test", now=now))
 
 
 if __name__ == "__main__": unittest.main()

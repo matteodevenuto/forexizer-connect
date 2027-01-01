@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "forexizer-connect"
-version = "0.2.0"
+version = "0.3.0"
 description = "Read MetaTrader 4 and 5 accounts from Python on any OS: trades, positions, balance and webhooks. Read-only."
 readme = "README.md"
 requires-python = ">=3.10"

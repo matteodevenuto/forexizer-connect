@@ -81,6 +81,38 @@ export interface WebhookEvent<T = unknown> {
   account: { id: string; reference: string | null };
   data: T;
 }
+export interface ConnectSession {
+  sandbox?: true;
+  id: string;
+  /** Single-use hosted onboarding URL (returned once on creation). */
+  url?: string;
+  status: "open" | "completed" | "cancelled" | "revoked" | "expired";
+  reference: string | null;
+  platform: Platform | null;
+  login: string | null;
+  server: string | null;
+  brand_name: string | null;
+  brand_logo_url: string | null;
+  sync: SyncMode | null;
+  return_url: string | null;
+  allowed_origin: string | null;
+  account_id: string | null;
+  expires_at: string;
+  used_at: string | null;
+  created_at: string;
+}
+export interface ConnectSessionInput {
+  reference?: string | null;
+  platform?: Platform | null;
+  login?: string | number | null;
+  server?: string | null;
+  brand_name?: string | null;
+  brand_logo_url?: string | null;
+  sync?: SyncMode | null;
+  return_url?: string | null;
+  allowed_origin?: string | null;
+  expires_in_seconds?: number;
+}
 export type EventType = "account.connected" | "account.login_failed" | "trade.closed" | "operation.created" | "sync.completed" | "sync.failed";
 export interface WebhookTest { type: string; status: number | null; ok: boolean; ms: number; error: string | null }
 
@@ -112,6 +144,17 @@ export class Connect {
   webhookEvents(options?: { since?: string; limit?: number; status?: "delivered" | "pending" | "failed" }): AsyncGenerator<WebhookEventMeta, void>;
   replayWebhookEvent(id: string): Promise<WebhookReplay>;
   testWebhook(type?: EventType): Promise<WebhookTest>;
+  /** Create a single-use hosted connection link so your backend never touches broker passwords. */
+  createConnectSession(input?: ConnectSessionInput): Promise<ConnectSession>;
+  connectSession(id: string): Promise<ConnectSession>;
+  /** Revoke an unused hosted connection link. */
+  revokeConnectSession(id: string): Promise<void>;
 }
 /** Check the Connect-Signature header against the raw request body, before parsing it. */
 export function verifyWebhook(rawBody: string | Uint8Array, signature: string | null | undefined, secret: string): boolean;
+/** Verify the HMAC-SHA256 signature on a hosted connection return_url redirect callback. */
+export function verifyConnectCallback(
+  urlOrParams: string | URL | URLSearchParams | Record<string, string | null | undefined>,
+  secret: string,
+  options?: { maxAgeSeconds?: number; now?: number },
+): boolean;
