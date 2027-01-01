@@ -18,6 +18,10 @@
     {
       "key": "account_id",
       "value": ""
+    },
+    {
+      "key": "broker",
+      "value": ""
     }
   ],
   "item": [
@@ -68,6 +72,27 @@
       "request": {
         "method": "GET",
         "url": "https://connect.forexizer.com/v1/accounts/{{account_id}}/days"
+      }
+    },
+    {
+      "name": "List webhook events (last 7 days)",
+      "request": {
+        "method": "GET",
+        "url": "https://connect.forexizer.com/v1/webhooks/events"
+      }
+    },
+    {
+      "name": "List brokers with symbol specs",
+      "request": {
+        "method": "GET",
+        "url": "https://connect.forexizer.com/v1/brokers"
+      }
+    },
+    {
+      "name": "Get broker symbol specifications",
+      "request": {
+        "method": "GET",
+        "url": "https://connect.forexizer.com/v1/brokers/{{broker}}/symbols"
       }
     }
   ]

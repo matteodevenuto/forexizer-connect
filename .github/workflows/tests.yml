@@ -32,3 +32,5 @@ jobs:
       - run: node --test sdk/node/test.mjs apps/trade-alerts/test.mjs apps/google-sheets/test.mjs
       - run: node sdk/check-types.mjs
         if: matrix.node == 24
+      - run: npx --yes typescript tsc --noEmit --strict --lib es2022,dom sdk/node/index.d.ts
+        if: matrix.node == 24

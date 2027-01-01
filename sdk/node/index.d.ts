@@ -30,6 +30,57 @@ export interface Day {
   date: string; balance_open: number; balance_close: number; equity_open: number; equity_close: number;
   equity_low: number; equity_high: number; as_of: string;
 }
+export interface AccountHealth {
+  last_success_at: string | null;
+  last_attempt_at: string | null;
+  next_eligible_at: string | null;
+  stale: boolean | null;
+  pending: "queued" | "running" | null;
+  code: string | null;
+  action: "reconnect" | "wait" | "upgrade" | "none" | null;
+}
+export interface AccountDetail extends Account {
+  health: AccountHealth;
+}
+export interface BrokerSummary {
+  broker: string;
+  symbol_count: number;
+  as_of: string;
+}
+export interface BrokerSymbols {
+  broker: string;
+  data: SymbolSpec[];
+}
+export interface WebhookEventMeta {
+  id: string;
+  type: EventType;
+  account_id: string | null;
+  status: "delivered" | "pending" | "failed";
+  attempts: number;
+  created_at: string;
+  delivered_at: string | null;
+  replays: number;
+  last_replay_at: string | null;
+  expires_at: string;
+}
+export interface WebhookReplay {
+  event_id: string;
+  delivery_id: string;
+  ok: boolean;
+  status: number | null;
+  error: string | null;
+}
+export interface WebhookEvent<T = unknown> {
+  id: string;
+  type: EventType;
+  created_at: string;
+  sandbox?: true;
+  test?: true;
+  replay?: true;
+  delivery_id?: string;
+  account: { id: string; reference: string | null };
+  data: T;
+}
 export type EventType = "account.connected" | "account.login_failed" | "trade.closed" | "operation.created" | "sync.completed" | "sync.failed";
 export interface WebhookTest { type: string; status: number | null; ok: boolean; ms: number; error: string | null }
 
@@ -39,23 +90,27 @@ export class ConnectError extends Error {
   retryAfter?: number;
 }
 export class Connect {
-  constructor(options?: { key?: string; baseUrl?: string; timeout?: number });
+  constructor(options?: { key?: string; baseUrl?: string; timeout?: number; retries?: number });
   /** password is the investor (read-only) password. The first sync starts at once. */
   connectAccount(input: { platform: Platform; login: string | number; server: string; password: string; reference?: string; sync?: SyncMode }): Promise<Account>;
   accounts(): Promise<Account[]>;
-  account(id: string): Promise<Account>;
+  account(id: string): Promise<AccountDetail>;
   /** Deletes the account, its stored password and its data from Connect. */
   deleteAccount(id: string): Promise<void>;
   /** Queue a sync now. At most once a minute per account. */
   sync(id: string): Promise<void>;
   /** Poll until the first sync ends. In production, use the account.connected webhook instead. */
-  waitUntilConnected(id: string, options?: { timeout?: number; interval?: number }): Promise<Account>;
+  waitUntilConnected(id: string, options?: { timeout?: number; interval?: number; signal?: AbortSignal }): Promise<AccountDetail>;
   /** Every page, newest first. */
-  trades(id: string, options?: { since?: string }): AsyncGenerator<Trade, void>;
-  operations(id: string, options?: { since?: string }): AsyncGenerator<Operation, void>;
-  days(id: string, options?: { since?: string }): AsyncGenerator<Day, void>;
+  trades(id: string, options?: { since?: string; limit?: number }): AsyncGenerator<Trade, void>;
+  operations(id: string, options?: { since?: string; limit?: number }): AsyncGenerator<Operation, void>;
+  days(id: string, options?: { since?: string; limit?: number }): AsyncGenerator<Day, void>;
   positions(id: string): Promise<Position[]>;
   symbols(id: string): Promise<SymbolSpec[]>;
+  brokers(): Promise<BrokerSummary[]>;
+  brokerSymbols(broker: string): Promise<BrokerSymbols>;
+  webhookEvents(options?: { since?: string; limit?: number; status?: "delivered" | "pending" | "failed" }): AsyncGenerator<WebhookEventMeta, void>;
+  replayWebhookEvent(id: string): Promise<WebhookReplay>;
   testWebhook(type?: EventType): Promise<WebhookTest>;
 }
 /** Check the Connect-Signature header against the raw request body, before parsing it. */
