@@ -15,6 +15,7 @@ Read these before writing code. Don't guess fields.
 - https://connect.forexizer.com/llms.txt - short overview
 - https://connect.forexizer.com/openapi.json - every endpoint, field and error
 - https://connect.forexizer.com/docs - webhooks, limits, moving from another provider
+- Official SDKs (zero dependencies): `npm install @forexizer/connect` (Node 18+) and `pip install forexizer-connect` (Python 3.10+)
 
 Base URL `https://connect.forexizer.com/v1`, header `Authorization: Bearer $CONNECT_KEY`.
 
@@ -33,11 +34,12 @@ Base URL `https://connect.forexizer.com/v1`, header `Authorization: Bearer $CONN
 - `profit` is gross. Net is `profit + commission + swap`.
 - Trades are already paired from deals. A partly closed position stays in `/positions` and becomes one trade when fully closed.
 - Deposits and withdrawals are in `/operations`. Leave them out of performance.
-- Verify `Connect-Signature` (hex HMAC-SHA256 of the **raw** body, keyed with the webhook secret) in constant time before parsing. Events can repeat or arrive out of order: de-duplicate on event `id`, order by `created_at`.
+- Verify `Connect-Signature` (hex HMAC-SHA256 of the **raw** body, keyed with the webhook secret) in constant time before parsing. Events can repeat or arrive out of order: de-duplicate on event `id`, order by `created_at`. Note that manual replays (`POST /webhooks/events/{id}/replay`) keep the original `id` and add `replay: true` + a new `delivery_id` (`Connect-Delivery-Id` header), so allow `replay: true` deliveries to re-run if you want replays processed.
+- `GET /accounts/{id}` includes a `health` object (`last_success_at`, `stale`, `pending`, `code`, `action`) for monitoring and recovery UIs; `GET /accounts/{id}/symbols` and `GET /brokers/{broker}/symbols` expose broker symbol specs.
 - Answer webhooks with a 2xx within 10 seconds, then do the work.
 - `sync.completed` with `events_truncated: true` means more than 500 new trades: read the rest from `/trades`.
 - `/days` is sampled at each sync, so a dip between syncs is missed. Never present it as proof that a drawdown rule was or wasn't broken.
-- Limits: 100 requests per 10 seconds per key, one triggered sync per account a minute. On 429, wait `Retry-After` seconds.
+- Limits: 100 requests per 10 seconds per workspace, one triggered sync per account a minute (20/day Sandbox, 48/day On demand), 10 webhook replays per minute. On 429, wait `Retry-After` seconds.
 - On 409 `already_connected`, use `error.account_id` when present instead of creating a second account.
 
 ## Asking about data instead of building
