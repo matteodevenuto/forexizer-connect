@@ -32,8 +32,11 @@ Connect uses the **read-only investor password** and can’t place orders. It pa
 
 | Runtime | Install | Examples |
 | --- | --- | --- |
-| Python 3.10+ | `pip install forexizer-connect` | [Python SDK](sdk/python) · [PyPI](https://pypi.org/project/forexizer-connect/) |
-| Node.js 18+ | `npm install @forexizer/connect` | [Node.js SDK with TypeScript types](sdk/node) · [npm](https://www.npmjs.com/package/@forexizer/connect) |
+| Python 3.10+ | `pip install forexizer-connect` | [Python SDK](sdk/python) · [PyPI](https://pypi.org/project/forexizer-connect/) · [Standalone scripts](python) |
+| Node.js 18+ | `npm install @forexizer/connect` | [Node.js SDK with TypeScript types](sdk/node) · [npm](https://www.npmjs.com/package/@forexizer/connect) · [Standalone scripts](node) |
+| Go 1.21+ | Zero dependencies (stdlib) | [Connect & read trades](go/sync/main.go) · [Webhook receiver](go/webhook/main.go) |
+| PHP 8.1+ | Zero dependencies (stdlib) | [Connect & read trades](php/sync.php) · [Webhook receiver](php/webhook.php) |
+| C# / .NET 8+ | Zero dependencies (stdlib) | [Connect & read trades](csharp/Sync/Program.cs) · [Webhook receiver](csharp/Webhook/Program.cs) |
 
 Both SDKs handle pagination and include webhook signature verification. To see the raw HTTP requests, use the [standalone scripts](#read-your-first-trades). They need no extra packages.
 
@@ -80,6 +83,24 @@ python3 python/sync.py mt5 12345678 "Broker-Demo" "$INVESTOR_PASSWORD"
 node node/sync.mjs mt5 12345678 "Broker-Demo" "$INVESTOR_PASSWORD"
 ```
 
+**[Go](go/sync/main.go)**
+
+```bash
+(cd go && go run ./sync mt5 12345678 "Broker-Demo" "$INVESTOR_PASSWORD")
+```
+
+**[PHP](php/sync.php)**
+
+```bash
+php php/sync.php mt5 12345678 "Broker-Demo" "$INVESTOR_PASSWORD"
+```
+
+**[C# / .NET 8](csharp/Sync/Program.cs)**
+
+```bash
+dotnet run --project csharp/Sync -- mt5 12345678 "Broker-Demo" "$INVESTOR_PASSWORD"
+```
+
 ### 3. Check the output
 
 The script waits for the first sync, prints the balance and equity, then reads every page of closed trades.
@@ -109,7 +130,10 @@ The last line shows a **0.5-lot EURUSD buy** that closed at **11:52:40 UTC**. Ne
 read -rsp "Webhook secret: " CONNECT_WEBHOOK_SECRET && echo
 export CONNECT_WEBHOOK_SECRET
 python3 python/webhook.py
-# Or run: node node/webhook.mjs
+# Or: node node/webhook.mjs
+# Or: (cd go && go run ./webhook)
+# Or: php -S 127.0.0.1:3000 php/webhook.php
+# Or: dotnet run --project csharp/Webhook
 ```
 
 Send a test event from the dashboard or call `POST /v1/webhooks/test`. Check the receiver’s terminal for the event.
