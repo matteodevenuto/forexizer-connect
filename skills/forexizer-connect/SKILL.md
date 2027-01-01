@@ -23,7 +23,9 @@ Base URL `https://connect.forexizer.com/v1`, header `Authorization: Bearer $CONN
 
 1. The user creates a free key at https://connect.forexizer.com/login#sign-up. Sandbox keys (`fxc_test_`) take up to 5 broker **demo** accounts. Real accounts need a paid plan and an `fxc_live_` key. Tell the user this before they try a real account.
 2. Put the key in a server-side environment variable. Never ship it to a browser or mobile app, or commit it.
-3. Build a form for platform (`mt4` or `mt5`), login, exact server name and **investor** password. Post it to your own backend, which calls `POST /accounts` with your user's id as `reference`. Don't log or store the password. Save the returned `id`.
+3. Connect the trader's account using one of two paths:
+   - **Hosted connection link (recommended when you don't want your server touching broker passwords):** call `POST /connect-sessions` (optional `reference`, `platform`, `login`, `server`, `brand_name`, `brand_logo_url`, `return_url`, `allowed_origin`) and redirect the user to the single-use `url`. Verify the signed `return_url` query params with `verifyConnectCallback` / `verify_connect_callback` (HMAC-SHA256 keyed with your webhook secret over `${session_id}:${status}:${account_id}:${reference}:${ts}`).
+   - **Direct API (custom in-app form):** collect platform (`mt4` or `mt5`), login, exact server name and **investor** password on your backend and call `POST /accounts` with your user's id as `reference`. Don't log or store the password. Save the returned `id`.
 4. The account starts as `connecting`. Wait for the `account.connected` webhook, or poll `GET /accounts/{id}` every 3 seconds. Show `error` when status is `login_failed`; the user can resend the right password with the same login and server.
 5. Import history from `GET /accounts/{id}/trades?limit=500`, following `next_cursor` until it is null. The first sync sends no event per trade.
 6. After that, handle `trade.closed` webhooks. Upsert on the trade `id`.

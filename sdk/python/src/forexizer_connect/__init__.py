@@ -8,11 +8,11 @@ import os
 import time
 import urllib.error
 import urllib.request
-from typing import Any, Iterator
-from urllib.parse import quote, urlencode
+from typing import Any, Iterator, Mapping
+from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
-__version__ = "0.2.0"
-__all__ = ["Connect", "ConnectError", "verify_webhook"]
+__version__ = "0.3.0"
+__all__ = ["Connect", "ConnectError", "verify_webhook", "verify_connect_callback"]
 
 
 class ConnectError(Exception):
@@ -137,10 +137,79 @@ class Connect:
     def test_webhook(self, event_type: str = "trade.closed") -> dict:
         return self._call("POST", "/webhooks/test", {"type": event_type})
 
+    # Hosted connection sessions
+    def create_connect_session(
+        self,
+        *,
+        reference: str | None = None,
+        platform: str | None = None,
+        login: str | int | None = None,
+        server: str | None = None,
+        brand_name: str | None = None,
+        brand_logo_url: str | None = None,
+        sync: str | None = None,
+        return_url: str | None = None,
+        allowed_origin: str | None = None,
+        expires_in_seconds: int | None = None,
+    ) -> dict:
+        """Create a single-use hosted connection link so your backend never touches broker passwords."""
+        fields: dict[str, Any] = {
+            "reference": reference,
+            "platform": platform,
+            "login": None if login is None else str(login),
+            "server": server,
+            "brand_name": brand_name,
+            "brand_logo_url": brand_logo_url,
+            "sync": sync,
+            "return_url": return_url,
+            "allowed_origin": allowed_origin,
+            "expires_in_seconds": expires_in_seconds,
+        }
+        return self._call("POST", "/connect-sessions", {k: v for k, v in fields.items() if v is not None})
+
+    def connect_session(self, session_id: str) -> dict:
+        return self._call("GET", f"/connect-sessions/{quote(session_id, safe='')}")
+
+    def revoke_connect_session(self, session_id: str) -> None:
+        self._call("DELETE", f"/connect-sessions/{quote(session_id, safe='')}")
+
 
 def verify_webhook(raw_body: bytes, signature: str | None, secret: str) -> bool:
     """Check the Connect-Signature header against the raw request body, before parsing it."""
     if not secret:
         raise ValueError("The webhook secret is empty.")
+    if not signature or len(signature) != 64:
+        return False
     expected = hmac.new(secret.encode(), raw_body, hashlib.sha256).hexdigest()
-    return bool(signature) and hmac.compare_digest(signature.encode(), expected.encode())
+    return hmac.compare_digest(signature.lower().encode(), expected.encode())
+
+
+def verify_connect_callback(
+    url_or_params: str | Mapping[str, str | None],
+    secret: str,
+    max_age_seconds: int = 300,
+    now: float | None = None,
+) -> bool:
+    """Verify the HMAC-SHA256 signature on a hosted connection return_url callback."""
+    if not secret:
+        raise ValueError("The webhook secret is empty.")
+    if isinstance(url_or_params, str):
+        query = urlsplit(url_or_params).query if ("?" in url_or_params or "://" in url_or_params) else url_or_params.lstrip("?")
+        parsed = {k: v[0] for k, v in parse_qs(query, keep_blank_values=True).items() if v}
+    elif isinstance(url_or_params, Mapping):
+        parsed = {str(k): ("" if v is None else str(v)) for k, v in url_or_params.items()}
+    else:
+        return False
+    session_id = parsed.get("session_id", "")
+    status = parsed.get("status", "")
+    account_id = parsed.get("account_id", "")
+    reference = parsed.get("reference", "")
+    ts = parsed.get("ts", "")
+    signature = parsed.get("signature")
+    if not session_id or not status or not ts.isdigit():
+        return False
+    now_s = time.time() if now is None else now
+    if max_age_seconds > 0 and abs(now_s - int(ts)) > max_age_seconds:
+        return False
+    canonical = f"{session_id}:{status}:{account_id}:{reference}:{ts}".encode()
+    return verify_webhook(canonical, signature, secret)

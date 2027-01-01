@@ -2,7 +2,7 @@
 // ponytail: property names only, not types; generate the types from OpenAPI once there are several typed clients.
 import { readFileSync } from "node:fs";
 
-const INTERFACES = { Account: "Account", Trade: "Trade", Operation: "Operation", Position: "Position", Symbol: "SymbolSpec", Day: "Day" };
+const INTERFACES = { Account: "Account", Trade: "Trade", Operation: "Operation", Position: "Position", Symbol: "SymbolSpec", Day: "Day", ConnectSession: "ConnectSession" };
 const res = await fetch("https://connect.forexizer.com/openapi.json", { headers: { "user-agent": "forexizer-connect-ci" }, signal: AbortSignal.timeout(15_000) });
 if (!res.ok) { console.error(`Failed to fetch openapi.json: HTTP ${res.status}`); process.exit(1); }
 const spec = await res.json();
